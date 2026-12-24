@@ -33,9 +33,9 @@ function App() {
     clearCanvas()
   }
 
-  function speakWord() {
-    if (!('speechSynthesis' in window)) {
-      window.alert('이 브라우저에서는 음성 재생을 지원하지 않습니다.')
+function speakWord() {
+    if (typeof window.speechSynthesis === 'undefined') {
+      alert('이 브라우저에서는 음성 재생을 지원하지 않습니다.')
       return
     }
 
