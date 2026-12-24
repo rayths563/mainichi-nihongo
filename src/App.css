@@ -422,3 +422,48 @@ textarea {
     font-size: 18px;
   }
 }
+
+/* 필기 중 브라우저의 텍스트 선택 및 터치 제스처 방지 */
+.writing-title,
+.writing-canvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.writing-canvas {
+  touch-action: none;
+}
+
+.completion-message {
+  margin-top: 16px;
+  color: #687b61;
+  font-size: 14px;
+  text-align: center;
+}
+/* 한국어 뜻과 일본어 정답을 좌우로 배치 */
+.word-prompt {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 24px 0;
+}
+
+/* 좌우 글자 크기와 굵기 통일 */
+.word-prompt .meaning,
+.word-prompt .answer-area {
+  margin: 0;
+  padding: 0;
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 600;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* 정답과 밑줄의 글자 크기 통일 */
+.word-prompt .answer-area strong {
+  font-size: inherit;
+  font-weight: inherit;
+}
