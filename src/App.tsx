@@ -1,13 +1,33 @@
 import {
   useRef,
   useState,
+  useEffect,
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import './App.css'
 import { words } from './words'
 
+const PROGRESS_KEY = 'mainichi-nihongo-current-progress'
+
 function App() {
-  const [current, setCurrent] = useState(0)
+  const [current, setCurrent] = useState(() => {
+    const saved = localStorage.getItem(PROGRESS_KEY)
+
+    if (saved === null) return 0
+
+    const savedIndex = Number(saved)
+
+    if (
+      !Number.isInteger(savedIndex) ||
+      savedIndex < 0 ||
+      savedIndex >= words.length
+    ) {
+      return 0
+    }
+
+    return savedIndex
+  })
+
   const [showAnswer, setShowAnswer] = useState(false)
   const [eraser, setEraser] = useState(false)
 
@@ -16,6 +36,11 @@ function App() {
 
   const word = words[current]
   const isLastWord = current === words.length - 1
+
+  // 현재 학습 번호 자동 저장
+  useEffect(() => {
+    localStorage.setItem(PROGRESS_KEY, String(current))
+  }, [current])
 
   function clearCanvas() {
     const canvas = canvasRef.current
@@ -33,7 +58,7 @@ function App() {
     clearCanvas()
   }
 
-function speakWord() {
+  function speakWord() {
     if (typeof window.speechSynthesis === 'undefined') {
       alert('이 브라우저에서는 음성 재생을 지원하지 않습니다.')
       return
@@ -41,9 +66,13 @@ function speakWord() {
 
     window.speechSynthesis.cancel()
 
-    const utterance = new SpeechSynthesisUtterance(word.hiragana || word.answer)
+    const utterance = new SpeechSynthesisUtterance(
+      word.hiragana || word.answer
+    )
+
     utterance.lang = 'ja-JP'
     utterance.rate = 1.1
+
     window.speechSynthesis.speak(utterance)
   }
 
@@ -70,12 +99,14 @@ function speakWord() {
 
     drawing.current = true
     canvas.setPointerCapture(event.pointerId)
+
     ctx.beginPath()
     ctx.moveTo(pos.x, pos.y)
   }
 
   function draw(event: ReactPointerEvent<HTMLCanvasElement>) {
     if (!drawing.current) return
+
     event.preventDefault()
 
     const ctx = canvasRef.current?.getContext('2d')
@@ -87,6 +118,7 @@ function speakWord() {
     ctx.lineCap = 'round'
     ctx.lineJoin = 'round'
     ctx.strokeStyle = eraser ? '#ffffff' : '#222222'
+
     ctx.lineTo(pos.x, pos.y)
     ctx.stroke()
   }
@@ -109,11 +141,9 @@ function speakWord() {
           <span>{current + 1} / {words.length}</span>
         </div>
 
-<div className="word-prompt">
-  <h2 className="meaning">{word.meaning}</h2>
-
-
-</div>
+        <div className="word-prompt">
+          <h2 className="meaning">{word.meaning}</h2>
+        </div>
 
         <div className="example-area">
           <p>
@@ -121,6 +151,7 @@ function speakWord() {
               ? word.example
               : word.example.replace(word.blank || word.answer, '＿＿＿＿')}
           </p>
+
           <p className="translation">{word.translation}</p>
         </div>
 
@@ -145,20 +176,19 @@ function speakWord() {
           >
             펜
           </button>
+
           <button
             className={eraser ? 'tool-active' : ''}
             onClick={() => setEraser(true)}
           >
             지우개
           </button>
+
           <button onClick={clearCanvas}>전체 지우기</button>
         </div>
 
         <div className="actions">
-          <button
-            onClick={speakWord}
-            className="hint-button"
-          >
+          <button onClick={speakWord} className="hint-button">
             발음하기
           </button>
 
